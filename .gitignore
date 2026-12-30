@@ -1,0 +1,15 @@
+__pycache__/
+watch-output/
+test/*/output*/
+test/watch-test/watched/module-new.bin
+build/
+dist/
+test/scope-test/small-*/
+*.spec
+out/
+dmg/
+THIRD-PARTY-LICENCES.txt
+test/*/results.json
+test/*/results.txt
+test/proxy-test/received.txt
+test/proxy-test/reply.txt

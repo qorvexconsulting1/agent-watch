@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # One pull request a month for each kind, not one for each part.
+  - package-ecosystem: pip
+    directory: /
+    schedule: {interval: monthly}
+    groups: {app-parts: {patterns: ["*"]}}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: monthly}
+    groups: {build-steps: {patterns: ["*"]}}

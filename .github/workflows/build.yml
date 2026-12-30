@@ -1,0 +1,113 @@
+name: Build installers
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: 1
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt pyinstaller pillow pip-audit
+      - run: python test/os-layer-test/run_os_layer_test.py
+      - run: python test/inspect-test/run_inspect_test.py
+      - name: Attack test
+        run: python test/security-test/run_security_test.py --live
+      - name: Known flaws in what the app ships
+        run: pip-audit -r requirements.txt --progress-spinner off
+      - name: Collect the licences of what the app ships
+        run: python collect_licences.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Get Electron, the base of many AI desktop apps
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: npm init -y >/dev/null && npm install --no-audit --no-fund electron@45.8.3 && node node_modules/electron/install.js
+      - name: Read a real Electron app
+        shell: bash
+        run: |
+          app="$RUNNER_TEMP/node_modules/electron/dist"
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a python test/reader-test/run_reader_test.py "$app"; else python test/reader-test/run_reader_test.py "$app"; fi
+      - name: Read a real icon and the camera record (Windows)
+        if: runner.os == 'Windows'
+        run: python -c "import app_icons, device_watch; i = app_icons.windows_icons([r'C:\Windows\notepad.exe'], []); assert i['notepad.exe'].startswith(b'\x89PNG'), i; print('icon ok', len(i['notepad.exe'])); s = device_watch.current_state({'notepad.exe'}, []); assert s['camera']['covered']; print(s)"
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --windowed --name AgentWatch --icon agentwatch.ico --add-data "console-design;console-design" --add-data "prices.json;." --add-data "VERSION;." --add-data "THIRD-PARTY-LICENCES.txt;." --add-data "LICENSE;." --add-data "DISCLAIMER.md;." --add-data "PRIVACY.md;." --exclude-module PIL --exclude-module urwid --collect-data certifi agentwatch_app.py
+          python test/packaged-test/run_packaged_test.py dist/AgentWatch/AgentWatch.exe
+          if ($LASTEXITCODE) { exit 1 }
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=$(Get-Content VERSION) installer\windows.iss
+          if ($LASTEXITCODE) { exit 1 }
+          $p = Start-Process out\AgentWatch-Setup-Windows.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait -PassThru
+          if ($p.ExitCode) { exit 1 }
+          python test/packaged-test/run_packaged_test.py "$env:LOCALAPPDATA\Programs\Agent Watch\AgentWatch.exe"
+      - name: Install a Store-type app to watch (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: test\windows-real-test\install_store_app.ps1 "$env:RUNNER_TEMP\node_modules\electron\dist" "$PWD\test\reader-test\electron-app"
+      - name: Read it, then use the installed Agent Watch like a person (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $id = Get-Content "$env:RUNNER_TEMP\store\id.txt"
+          python test/reader-test/run_reader_test.py x $id
+          if ($LASTEXITCODE) { exit 1 }
+          python -m pip install -q playwright; python -m playwright install chromium
+          python test/windows-real-test/run_screen_test.py "$env:LOCALAPPDATA\Programs\Agent Watch\AgentWatch.exe" awreader.exe explorer.exe "shell:AppsFolder\$id"
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Build (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          pyinstaller --noconfirm --windowed --name AgentWatch --icon agentwatch.ico --add-data "console-design:console-design" --add-data "prices.json:." --add-data "VERSION:." --add-data "THIRD-PARTY-LICENCES.txt:." --add-data "LICENSE:." --add-data "DISCLAIMER.md:." --add-data "PRIVACY.md:." --exclude-module PIL --exclude-module urwid --collect-data certifi agentwatch_app.py
+          python test/packaged-test/run_packaged_test.py dist/AgentWatch.app/Contents/MacOS/AgentWatch
+          mkdir -p out dmg && cp -R dist/AgentWatch.app "dmg/Agent Watch.app" && ln -s /Applications dmg/Applications
+          hdiutil create -volname "Agent Watch" -srcfolder dmg -format UDZO out/AgentWatch-Mac-AppleSilicon.dmg
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          pyinstaller --noconfirm --onefile --name agent-watch --add-data "console-design:console-design" --add-data "prices.json:." --add-data "VERSION:." --add-data "THIRD-PARTY-LICENCES.txt:." --add-data "LICENSE:." --add-data "DISCLAIMER.md:." --add-data "PRIVACY.md:." --exclude-module PIL --exclude-module urwid --collect-data certifi agentwatch_app.py
+          python test/packaged-test/run_packaged_test.py dist/agent-watch
+          mkdir -p out && tar -C dist -czf out/AgentWatch-Linux-x64.tar.gz agent-watch
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AgentWatch-${{ runner.os }}
+          path: out/*
+          if-no-files-found: error
+  # Raising the number in VERSION on main makes a new release.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: out
+          merge-multiple: true
+      - run: |
+          tag="v$(cat VERSION)"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "$tag is already released"; exit 0; fi
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          gh release create "$tag" out/* --target "$GITHUB_SHA" --title "Agent Watch $tag" --notes "Windows: download AgentWatch-Setup-Windows.exe and run it. The app is not signed yet, so choose Keep in Chrome, then More info and Run anyway in Windows."

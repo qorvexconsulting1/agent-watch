@@ -1,0 +1,22 @@
+name: Something is wrong
+description: Agent Watch did not do what you expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please don't paste real addresses, keys, names or client details. Anyone can read this page.
+  - type: input
+    id: version
+    attributes: {label: Agent Watch version, description: Bottom left of the window, placeholder: 0.5.0}
+    validations: {required: true}
+  - type: dropdown
+    id: system
+    attributes: {label: Your system, options: [Windows, Mac, Linux]}
+    validations: {required: true}
+  - type: input
+    id: app
+    attributes: {label: "Which app did you watch?"}
+  - type: textarea
+    id: what
+    attributes: {label: "What did you do, and what happened?"}
+    validations: {required: true}
