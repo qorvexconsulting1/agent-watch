@@ -53,6 +53,7 @@ try:
     child = subprocess.Popen([sys.executable, "-c", CHILD, str(Path(folder) / "made.txt")])
     assert b"Engineering view" in call("/"), "the page did not load"
     call("/api/agree", {})
+    assert json.loads(call("/api/access", {"target": "no-such-app"})) == {"ok": False, "covered": False, "app": "no-such-app"}, "the access check does not work in this build"
     print(call("/api/start", {"target": str(child.pid), "folder": folder, "seconds": 40, "interval": 0.5}))
     time.sleep(3)
     for _ in range(150):

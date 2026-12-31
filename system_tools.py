@@ -19,6 +19,11 @@ def system_folder():
     return Path(text.value)
 
 
+def windows_folder():
+    """Where explorer.exe sits, one step above the system folder."""
+    return system_folder().parent
+
+
 def tool(name):
     if WINDOWS:
         base = system_folder()

@@ -17,6 +17,7 @@ import queue
 import re
 import secrets
 import socketserver
+import subprocess
 import sys
 import threading
 import time
@@ -25,6 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import alarm
+import app_access
 import app_icons
 import app_state
 import app_inspection_gui as gui
@@ -33,7 +35,7 @@ import traffic_reader
 import updates
 import watch_guard
 import whatsapp_alert
-from system_tools import private_folder
+from system_tools import private_folder, tool, windows_folder
 
 
 def app_dir():
@@ -348,6 +350,48 @@ class WatchManager:
 MANAGER = WatchManager()
 
 
+class Access:
+    """The Access page. Keeps the last look, so only files it found can be shown."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.last = None
+
+    def look(self, target, logs):
+        with self.lock:
+            result = app_access.check(gui.app_name(target), logs)
+            if result["ok"]:
+                app_access.Known(private_folder(output_dir_path())).compare(result)
+                self.last = result
+            return result
+
+    def known(self):
+        """The user has seen the new items. From now on they are not new."""
+        with self.lock:
+            if not self.last:
+                return False
+            app_access.Known(private_folder(output_dir_path())).save(self.last["app"], self.last["items"])
+            return True
+
+    def show(self, number):
+        """Open the folder a key was found in. The page sends a number, never a path."""
+        keys = (self.last or {}).get("keys") or []
+        if type(number) is not int or not 0 <= number < len(keys) or not os.path.isfile(keys[number]["file"]):
+            return False
+        path = os.path.abspath(keys[number]["file"])
+        try:
+            if sys.platform.startswith("win"):
+                subprocess.Popen('"' + str(windows_folder() / "explorer.exe") + '" /select,"' + path + '"')
+            else:
+                subprocess.Popen([tool("open"), "-R", path] if sys.platform == "darwin" else [tool("xdg-open"), os.path.dirname(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            return False
+        return True
+
+
+ACCESS = Access()
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -519,6 +563,12 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/close-app":
             ok, message = MANAGER.close_app()
             self.send_json({"ok": ok, "message": message})
+        elif path == "/api/access":
+            self.send_json(ACCESS.look(str(body.get("target") or "").strip()[:200], body.get("logs") is True))
+        elif path == "/api/access/known":
+            self.send_json({"ok": ACCESS.known()})
+        elif path == "/api/access/show":
+            self.send_json({"ok": ACCESS.show(body.get("key"))})
         elif path == "/api/flaws":
             block = MANAGER.block or ((MANAGER.last_data or (gui.find_last_run(output_dir_path()) or [{}])[0]).get("inside") or {}).get("block")
             self.send_json(known_flaws.check(block) if block else {"ok": False, "message": "This app does not say what it is built on, so there is nothing to look up."})

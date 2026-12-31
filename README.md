@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>A free app that watches the AI apps on your computer.</b><br>
-  Pick Claude, ChatGPT, Cursor or any other app. See who it calls, what it sends, which files change, how much storage it takes, and when it uses your camera or mic.
+  Pick Claude, ChatGPT, Cursor or any other app. See who it calls, what it sends, which files change, how much storage it takes, when it uses your camera or mic, and what it is connected to.
 </p>
 
 <p align="center">
@@ -51,7 +51,8 @@ There is nothing else to install. The app is not signed yet, so Windows and Mac 
 3. **Press Start Watch** and use the app as you normally would.
 4. **If the cop rings,** read why. Close the app, always allow it, or carry on.
 5. **To read what it sends,** open **Decrypt** and turn it on. The app restarts, so save your work first. Then click any message.
-6. **Press Stop.** Your report is under **Real run**.
+6. **To see what it is connected to,** open **Access**. No watch is needed.
+7. **Press Stop.** Your report is under **Real run**.
 
 Once a day Agent Watch looks for a new version and offers it. You press the button, nothing installs by itself. You can turn the check off under **How to use** in the app.
 
@@ -63,6 +64,9 @@ Once a day Agent Watch looks for a new version and offers it. You press the butt
 <tr>
 <td width="50%"><img src="docs/assets/report.png" alt="The report: 5 things worth checking, with answers about what was sent, who it talked to, storage and files"><br><b>Your report.</b> Plain answers after every watch.</td>
 <td width="50%"><img src="docs/assets/engineering.png" alt="The engineering view: one graph with the app's pieces, programs, files and the addresses it calls"><br><b>Engineering view.</b> The app taken apart, then running.</td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/assets/access.png" alt="The Access page for a made-up app: 8 connections, 3 worth checking. Two keys left in plain text, one new MCP server, and lists of servers, skills, plugins and hooks"><br><b>Access.</b> What the app is connected to, and any keys left in the open.</td>
 </tr>
 </table>
 
@@ -77,6 +81,8 @@ Claude Desktop, Claude Code, ChatGPT Desktop, Codex, Cursor, Windsurf, Copilot i
 | 🌐 **Who it calls** | Every address the app connects to, and how soon after it started |
 | 📨 **What it sends** | Off until you turn it on. The messages, tokens, AI model, uploads and background reports, for one app at a time |
 | 🔑 **Keys and passwords** | Told at the top when one is sent, what kind and where to. The value stays hidden |
+| 🔗 **What it is connected to** | MCP servers, skills, extensions and hooks, with anything new pointed out. For Claude Desktop, Claude Code and Cursor |
+| 🗝️ **Keys left in the open** | Keys in plain text in the app's own settings, and in its chat logs if you ask. You see the kind and the place, never the value |
 | 💾 **Storage** | How big the app and its data are, and how much they grew |
 | 📁 **Files that change** | New, changed and deleted files on your computer during the watch |
 | ⚙️ **Programs it starts** | A command shell or any other program the app runs |
@@ -102,6 +108,7 @@ In December 2026, researchers found an encrypted module inside a major desktop A
 - **Traffic that refuses to be read.** With reading on, some apps still say no. You then see the address only, and Agent Watch tells you.
 - **Keyboard and clipboard.** Camera and mic are not covered on Mac.
 - **Which app changed a file.** File changes are for the whole computer.
+- **Every connection.** Access reads settings files on this computer for three apps so far. Connectors added to an online account, and chats kept online or in Cursor's database, are not covered.
 - **Everything, always.** A program with admin rights could stop the watcher. Never run AI apps as administrator.
 
 ## Reading what an app sends

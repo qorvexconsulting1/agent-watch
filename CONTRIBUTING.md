@@ -22,6 +22,7 @@ The [developer guide](docs/guide.md) says what each file does and how to run the
 ## Good first changes
 
 - A new AI app in the app list.
+- The Access check for one more app: add it to `CHECKS` in `app_access.py`, with a link to the maker's own page on where its settings are.
 - A place we don't recognise yet: which company runs it.
 - A clearer sentence on any screen.
 - Something that looks wrong on your system.
