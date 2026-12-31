@@ -62,7 +62,7 @@ def ask(method, path, headers=None, body=None, raw_length=None):
 
 
 reads = ["/api/profiles", "/api/icons", "/api/last-run", "/api/status", "/api/whatsapp", "/api/report", "/api/update", "/api/events", "/api/events?key=wrong"]
-writes = ["/api/start", "/api/stop", "/api/agree", "/api/allow", "/api/close-app", "/api/flaws", "/api/whatsapp/save", "/api/whatsapp/test", "/api/whatsapp/remove", "/api/update/check", "/api/update/setting", "/api/update/install"]
+writes = ["/api/start", "/api/stop", "/api/agree", "/api/allow", "/api/close-app", "/api/flaws", "/api/access", "/api/access/known", "/api/access/show", "/api/whatsapp/save", "/api/whatsapp/test", "/api/whatsapp/remove", "/api/update/check", "/api/update/setting", "/api/update/install"]
 check("nothing can be read without the key", all(ask("GET", path)[0] == 403 for path in reads))
 check("nothing can be done without the key", all(ask("POST", path)[0] == 403 for path in writes))
 check("a wrong key is refused", ask("GET", "/api/status", {"X-Agent-Watch-Key": "x" * 43})[0] == 403 and ask("GET", "/api/status", {"X-Agent-Watch-Key": "\u00e9"})[0] == 403)

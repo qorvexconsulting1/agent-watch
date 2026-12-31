@@ -7,7 +7,7 @@ body:
       value: Please don't paste real addresses, keys, names or client details. Anyone can read this page.
   - type: input
     id: version
-    attributes: {label: Agent Watch version, description: Bottom left of the window, placeholder: 0.5.0}
+    attributes: {label: Agent Watch version, description: Bottom left of the window, placeholder: 0.6.0}
     validations: {required: true}
   - type: dropdown
     id: system

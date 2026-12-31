@@ -85,6 +85,18 @@ Not covered: native apps that ignore these settings, apps that pin their own cer
 
 alarm.py decides when the cop steps in and remembers what you allowed. known_flaws.py finds the Electron or npm version and, on request, asks osv.dev. system_tools.py names system commands by full path and tells whether a program runs with admin rights.
 
+### app_access.py
+
+The Access page. It reads an app's own settings files and lists its MCP servers, skills, extensions and hooks, and keys in plain text. It never starts a server or opens an address. Paths in web addresses and most command arguments are left out, because they can hold a key.
+
+| App | Settings read | Logs, only when asked |
+|---|---|---|
+| Claude Desktop | `claude_desktop_config.json`, installed extensions and their settings, also in the Store kind of install on Windows | The app's own log folder. Chats are kept online |
+| Claude Code | `~/.claude.json`, `~/.claude`, enabled plugins, settings from an organisation, and `.mcp.json` and `.claude` in the projects it lists | `~/.claude/projects` and `history.jsonl` |
+| Cursor | `~/.cursor`, its editor settings, shared skill folders, and `.cursor` and `.agents` in recent projects | Agent transcripts. The chat database is not read |
+
+The first look sets the starting point. After that an item is new or changed until the user presses **I know these**. Limits: 200 projects, 500 items, and 30 seconds of logs, newest first. The page says when a limit was reached. Not covered: online connectors, the app's own sign-in file, settings inside WSL or another virtual machine, and keys in a shape Agent Watch does not know.
+
 ### updates.py
 
 Asks GitHub once a day for the newest version, unless turned off, and on Windows downloads the installer and checks it against SHA256SUMS.txt before opening it.
@@ -173,6 +185,7 @@ Every pull request runs these on Windows, Mac and Linux. The full list is in [bu
 python test/inspect-test/run_inspect_test.py
 python test/os-layer-test/run_os_layer_test.py
 python test/security-test/run_security_test.py
+python test/access-test/run_access_test.py
 ```
 
 `test/reader-test` reads a real Electron app with made-up messages, and `test/windows-real-test` uses the installed app the way a person does.
@@ -198,6 +211,8 @@ A flag is a question, not a verdict. Legitimate apps ship packed files and make 
 The tools are read only. They change nothing in the apps they inspect, and they are built for use on machines and app copies the user owns.
 
 ## Roadmap
+
+The Access page for more apps: ChatGPT Desktop, Codex, Windsurf, Copilot in VS Code and Gemini CLI.
 
 Version two: a regular heartbeat to your phone, so silence is itself a warning, and signed logs stored off the computer.
 

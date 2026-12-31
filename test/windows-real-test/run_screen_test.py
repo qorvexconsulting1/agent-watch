@@ -54,6 +54,8 @@ with sync_playwright() as play:
     page.click("#tab-connectors")
     page.fill("#target", sys.argv[2])
     page.press("#target", "Tab")
+    page.click("#tab-access")
+    check("Access says plainly when it cannot check an app", until(lambda: "yet" in text("#acSub"), 10) is not None and not page.is_visible("#acBox"), text("#acSub"))
     page.click("#start")  # the whole computer, as a person would
     page.click("#tab-engineering")
     page.click("#steps button:nth-child(4)")
