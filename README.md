@@ -25,8 +25,8 @@
 There is nothing else to install. The app is not signed yet, so Windows and Mac will warn about an unknown publisher the first time you open it.
 
 <p align="center">
-  <a href="docs/assets/agent-watch.mp4"><img src="docs/assets/demo.gif" alt="Screen recording. A watch runs, an alarm shows that a sign-in key went to an unexpected place, and the Decrypt page shows what the app sent." width="100%"></a>
-  <br><sub>Click to open the <a href="docs/assets/agent-watch.mp4">one-minute video</a>. It shows a made-up app and made-up names, so every kind of result appears.</sub>
+  <a href="docs/assets/agent-watch.mp4"><img src="docs/assets/demo.gif" alt="Screen recording. A watch runs, an alarm shows that a sign-in key went to an unexpected place, the Decrypt page shows what the app sent, and the Access page shows what it is connected to." width="100%"></a>
+  <br><sub>Click to open the <a href="docs/assets/agent-watch.mp4">short video</a>. It shows a made-up app and made-up names, so every kind of result appears.</sub>
 </p>
 
 ## How to install
